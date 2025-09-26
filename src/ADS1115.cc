@@ -6,6 +6,22 @@ I2CIP_DEVICE_INIT_STATIC_ID(ADS1115);
 I2CIP_INPUT_INIT_RESET(ADS1115, float, NAN, i2cip_ads1115_chsel_t, ADS1115_CHANNEL_0);
 // I2CIP_INPUT_INIT_RESET(ADS1115, float, NAN, i2cip_ads1115_chsel_t, ADS1115_CHANNEL_M);
 
+
+void ADS1115::parseJSONArgs(I2CIP::i2cip_args_io_t& argsDest, JsonVariant argsA, JsonVariant argsS, JsonVariant argsB) {
+  if(argsA.is<int>()) {
+    int in = argsA.as<int>();
+    if(in >= ADS1115_CHANNEL_0 && in <= ADS1115_CHANNEL_3) {
+      // Set input
+      argsDest.a = new i2cip_ads1115_chsel_t(in);
+    }
+  }
+}
+
+void ADS1115::deleteArgs(I2CIP::i2cip_args_io_t& args) {
+  delete((i2cip_ads1115_chsel_t*)args.a);
+}
+
+
 ADS1115::ADS1115(i2cip_fqa_t fqa, const i2cip_id_t& id) : Device(fqa, id), InputInterface<float, i2cip_ads1115_chsel_t>((Device*)this) { }
 
 float ADS1115::computeVolts(int16_t counts) {

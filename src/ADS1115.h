@@ -1,5 +1,5 @@
-#ifndef WIIPOD_ADS1115_H
-#define WIIPOD_ADS1115_H
+#ifndef I2CIP_ADS1115_H
+#define I2CIP_ADS1115_H
 
 #include <Arduino.h>
 
@@ -88,16 +88,8 @@
 #define I2CIP_ADS1115_SPS     ADS1115_RATE_1600SPS
 #define I2CIP_ADS1115_TIMEOUT 100 // Number of "ready" read attempts
 
-#define I2CIP_ADS1115_ADDRESS 0x48
+#define I2CIP_ADS1115_ADDRESS 72 // 0x48
 #define I2CIP_ADS1115_DELAY 10
-#ifdef I2CIP_USE_GUARANTEES
-#define I2CIP_GUARANTEE_ADS1115 1115
-#endif
-
-#ifdef I2CIP_USE_GUARANTEES
-class ADS1115;
-I2CIP_GUARANTEE_DEFINE(ADS1115, I2CIP_GUARANTEE_ADS1115);
-#endif
 
 // const char i2cip_ads1115_id_progmem[] PROGMEM = {"ADS1115"};
 
@@ -111,15 +103,11 @@ typedef enum {
 
 // Get VOOOLTAGE
 
-class ADS1115 : public I2CIP::Device, public I2CIP::InputInterface<float, i2cip_ads1115_chsel_t>
-  #ifdef I2CIP_USE_GUARANTEES
-  , public I2CIP::Guarantee<ADS1115>
-  #endif
-  {
+class ADS1115 : public I2CIP::Device, public I2CIP::InputInterface<float, i2cip_ads1115_chsel_t> {
   I2CIP_DEVICE_CLASS_BUNDLE(ADS1115);
   I2CIP_INPUT_USE_RESET(float, i2cip_ads1115_chsel_t);
 
-  I2CIP_INPUT_USE_TOSTRING(float, "%.2f");
+  I2CIP_INPUT_USE_TOSTRING(float, "{\"adc_volts\":%.2f}");
   I2CIP_INPUT_ADD_PRINTCACHE(float, "%.2f V");
   #ifdef I2CIP_USE_GUARANTEES
   I2CIP_CLASS_USE_GUARANTEE(ADS1115, I2CIP_GUARANTEE_ADS1115);
