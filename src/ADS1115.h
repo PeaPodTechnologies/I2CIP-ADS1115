@@ -80,7 +80,7 @@
 
 // MACROS
 
-#define ADS1115_CHANNEL_TO_MUX(channel) (0x4000 + (channel) * 0x1000)
+#define ADS1115_CHANNEL_TO_MUX(channel) (uint16_t)(0x4000 + (channel) * 0x1000)
 
 // SETTINGS
 

@@ -12,7 +12,7 @@ void ADS1115::parseJSONArgs(I2CIP::i2cip_args_io_t& argsDest, JsonVariant argsA,
     int in = argsA.as<int>();
     if(in >= ADS1115_CHANNEL_0 && in <= ADS1115_CHANNEL_3) {
       // Set input
-      argsDest.a = new i2cip_ads1115_chsel_t(in);
+      argsDest.a = new int(in);
     }
   }
 }
@@ -71,7 +71,7 @@ i2cip_errorlevel_t ADS1115::get(float& dest, const i2cip_ads1115_chsel_t& args) 
     ADS1115_REG_CONFIG_OS_SINGLE;     // Set 'start single-conversion' bit
 
   // Overwrite config register
-  uint8_t instr[2] = { (ADS1115_REG_POINTER_CONFIG >> 8) & 0xFF, ADS1115_REG_POINTER_CONFIG & 0xFF };
+  uint8_t instr[2] = { (uint8_t)((config >> 8) & 0xFF), (uint8_t)(config & 0xFF) };
   i2cip_errorlevel_t errlev = this->writeRegister(ADS1115_REG_POINTER_CONFIG, instr, 2, false);
   I2CIP_ERR_BREAK(errlev);
 
@@ -85,17 +85,16 @@ i2cip_errorlevel_t ADS1115::get(float& dest, const i2cip_ads1115_chsel_t& args) 
   I2CIP_ERR_BREAK(errlev);
 
   // Wait for the conversion to complete
-  uint8_t timeout = 0;
+  uint16_t timeout = 0;
   uint16_t ready = 0;
   do {
     errlev = this->readRegisterWord(ADS1115_REG_POINTER_CONFIG, ready, false, false);
     timeout++;
     if(timeout >= I2CIP_ADS1115_TIMEOUT) {
-      errlev = I2CIP_ERR_SOFT;
-      break;
+      return I2CIP_ERR_SOFT;
     }
     delayMicroseconds(200);
-  } while(((ready & 0x8000) == 0) && (errlev == I2CIP_ERR_NONE));
+  } while(((ready & ADS1115_REG_CONFIG_OS_MASK) == 0) && (errlev == I2CIP_ERR_NONE));
   I2CIP_ERR_BREAK(errlev);
 
   // Read the conversion results
