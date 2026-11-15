@@ -135,4 +135,52 @@ class ADS1115 : public I2CIP::Device, public I2CIP::InputInterface<float, i2cip_
       i2cip_errorlevel_t get(float& dest, const i2cip_ads1115_chsel_t& args = ADS1115_CHANNEL_NULL) override;
 };
 
+#define I2CIP_WATERPRESSURE_USEPSI 1 // Uncomment to use pounds per square inch; leave commented to use Pascal
+
+#define I2CIP_WATERPRESSURE_OFFSET 0.318f
+
+#ifdef I2CIP_WATERPRESSURE_USEPSI
+#define I2CIP_WATERPRESSURE_SCALE 36.2594f
+#else
+#define I2CIP_WATERPRESSURE_SCALE 250000
+#endif
+
+// DFRobot SEN0257 Gravity water pressure sensor
+class WaterPressure : public InputInterface<float, void*> {
+  I2CIP_INPUT_USE_TOSTRING(float, "{\"pressure\":%.2f}");
+  #ifdef I2CIP_WATERPRESSURE_USEPSI
+  I2CIP_INPUT_ADD_PRINTCACHE(float, "%.2f psi");
+  #else
+  I2CIP_INPUT_ADD_PRINTCACHE(float, "%.2f Pa");
+  #endif
+
+  private:
+    ADS1115* adc;
+    i2cip_ads1115_chsel_t channel;
+
+  public:
+    WaterPressure(ADS1115* adc, const i2cip_ads1115_chsel_t& channel) : adc(adc), channel(channel) { }
+
+    float voltageToPressure(float volts) {
+      return (volts - I2CIP_WATERPRESSURE_OFFSET) * I2CIP_WATERPRESSURE_SCALE;
+    }
+
+    i2cip_errorlevel_t get(float& dest, void* const& args = nullptr) override {
+      if (adc == nullptr) return I2CIP::I2CIP_ERR_SOFT;
+      if (channel == ADS1115_CHANNEL_NULL) return I2CIP::I2CIP_ERR_SOFT;
+
+      float volts = 0.0f;
+      i2cip_errorlevel_t errlev = adc->get(volts, channel);
+      I2CIP_ERR_BREAK(errlev);
+      
+      dest = voltageToPressure(volts);
+      return errlev;
+    }
+
+    void* const& getDefaultA(void) const override {
+      static void* defaultArgs = nullptr;
+      return defaultArgs;
+    }
+};
+
 #endif

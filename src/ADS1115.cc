@@ -72,7 +72,7 @@ i2cip_errorlevel_t ADS1115::get(float& dest, const i2cip_ads1115_chsel_t& args) 
 
   // Overwrite config register
   uint8_t instr[2] = { (uint8_t)((config >> 8) & 0xFF), (uint8_t)(config & 0xFF) };
-  i2cip_errorlevel_t errlev = this->writeRegister(ADS1115_REG_POINTER_CONFIG, instr, 2, false);
+  i2cip_errorlevel_t errlev = this->writeRegister(ADS1115_REG_POINTER_CONFIG, instr, 2, true);
   I2CIP_ERR_BREAK(errlev);
 
   // Write threshold registers [0x8000, 0x0000]
