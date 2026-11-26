@@ -6,6 +6,8 @@
 // #include <guarantee.h>
 #include <I2CIP.h>
 
+#include <DebugJson.h>
+
 // REGISTERS
 
 // Pointer register
@@ -169,11 +171,15 @@ class WaterPressure : public InputInterface<float, void*> {
       if (adc == nullptr) return I2CIP::I2CIP_ERR_SOFT;
       if (channel == ADS1115_CHANNEL_NULL) return I2CIP::I2CIP_ERR_SOFT;
 
+      unsigned long now = millis();
+
       float volts = 0.0f;
       i2cip_errorlevel_t errlev = adc->get(volts, channel);
       I2CIP_ERR_BREAK(errlev);
       
       dest = voltageToPressure(volts);
+
+      DebugJsonOut.println(I2CIP::deviceOperationMessage(adc->getFQA(), adc->getID(), errlev, millis() - now, (String(volts, 3) + " V").c_str()));
       return errlev;
     }
 
