@@ -179,7 +179,7 @@ class WaterPressure : public InputInterface<float, void*> {
       
       dest = voltageToPressure(volts);
 
-      DebugJsonOut.println(I2CIP::deviceOperationMessage(adc->getFQA(), adc->getID(), errlev, millis() - now, (String(volts, 3) + " V").c_str()));
+      I2CIP::printDeviceOperationMessage(adc->getFQA(), adc->getID(), errlev, millis() - now, (String(volts, 3) + " V").c_str());
       return errlev;
     }
 
